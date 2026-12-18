@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Primitives & Helpers
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'mopuriuday777@gmail.com',
+          'rishikrajkuthuru@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Verbatim synchronized with firebase-blueprint.json)
+    // =========================================================================
+
+    function isValidImageUrl(url) {
+      return url is string && (
+        url == '' ||
+        (url.size() <= 1000 && (url.matches('^https://.*') || url.matches('^/assets/.*'))) ||
+        (
+          url.size() >= 30 &&
+          url.size() <= 200000 &&
+          (
+            url[0:23] == 'data:image/jpeg;base64,' ||
+            url[0:22] == 'data:image/png;base64,' ||
+            url[0:23] == 'data:image/webp;base64,'
+          )
+        )
+      );
+    }
+
+    function isValidGalleryImageUrl(url) {
+      return url is string && (
+        (url.size() <= 1000 && (url.matches('^https://.*') || url.matches('^/assets/.*'))) ||
+        (
+          url.size() >= 30 &&
+          url.size() <= 150000 &&
+          (
+            url[0:23] == 'data:image/jpeg;base64,' ||
+            url[0:22] == 'data:image/png;base64,' ||
+            url[0:23] == 'data:image/webp;base64,'
+          )
+        )
+      );
+    }
+
+    function isValidImagesList(list) {
+      return list is list
+        && list.size() <= 6
+        && (list.size() < 1 || isValidGalleryImageUrl(list[0]))
+        && (list.size() < 2 || isValidGalleryImageUrl(list[1]))
+        && (list.size() < 3 || isValidGalleryImageUrl(list[2]))
+        && (list.size() < 4 || isValidGalleryImageUrl(list[3]))
+        && (list.size() < 5 || isValidGalleryImageUrl(list[4]))
+        && (list.size() < 6 || isValidGalleryImageUrl(list[5]));
+    }
+
+    function isValidOrnament(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'purity', 'weight', 'description',
+          'status', 'imageUrl', 'sku', 'displayOrder', 'isPublished',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'purity', 'weight', 'description',
+          'status', 'imageUrl', 'images', 'sku', 'displayOrder', 'isPublished',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.category is string && data.category in ['silver', 'gold', 'bespoke']
+        && data.purity is string && data.purity.size() >= 2 && data.purity.size() <= 60
+        && data.weight is string && data.weight.size() >= 1 && data.weight.size() <= 30
+        && data.description is string && data.description.size() >= 4 && data.description.size() <= 500
+        && data.status is string && data.status in ['In Stock', 'Hallmarked 916', 'By Order', 'Sold Out']
+        && isValidImageUrl(data.imageUrl)
+        && (!('images' in data) || isValidImagesList(data.images))
+        && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 32 && data.sku.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 9999
+        && data.isPublished is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'createdAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.role is string && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededBy', 'seededAt', 'itemCount'])
+        && data.keys().hasOnly(['seeded', 'seededBy', 'seededAt', 'itemCount'])
+        && data.seeded is bool
+        && data.seededBy is string && data.seededBy.size() >= 1 && data.seededBy.size() <= 128 && data.seededBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.seededAt is timestamp
+        && data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 100;
+    }
+
+    // =========================================================================
+    // Collection: /ornaments/{ornamentId}
+    // =========================================================================
+
+    match /ornaments/{ornamentId} {
+      // Public storefront can read published pieces; verified admins can read all pieces
+      allow get: if isValidId(ornamentId) && (
+        existing().isPublished == true || isAdmin()
+      );
+
+      // Enforces query constraint: public list queries must filter where('isPublished', '==', true)
+      allow list: if existing().isPublished == true || isAdmin();
+
+      // Create: Auth -> Static Validation -> Relational/Admin Check
+      allow create: if isSignedIn()
+        && isValidId(ornamentId)
+        && isValidOrnament(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      // Update: Validation Blueprint first, Action-Based allowlisted affectedKeys, Immutable fields & Server timestamps
+      allow update: if isSignedIn()
+        && isValidId(ornamentId)
+        && isValidOrnament(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'Sold Out' || isAdmin())
+        && (
+          // Action 1: Full Catalog Item Edit by Verified Admin
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'purity', 'weight', 'description',
+              'status', 'imageUrl', 'images', 'sku', 'displayOrder', 'isPublished', 'updatedAt'
+            ])
+            && isAdmin()
+          )
+          ||
+          // Action 2: Quick Status or Visibility Update by Verified Admin
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'isPublished', 'updatedAt'
+            ])
+            && isAdmin()
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(ornamentId)
+        && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /admins/{adminId}
+    // =========================================================================
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isBootstrapAdmin());
+
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminId
+        && incoming().createdAt == request.time
+        && isBootstrapAdmin();
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(adminId)
+        && isBootstrapAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /catalogMeta/{metaId}
+    // =========================================================================
+
+    match /catalogMeta/{metaId} {
+      allow get: if isSignedIn()
+        && isValidId(metaId)
+        && isAdmin();
+
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(metaId)
+        && metaId == 'seedStatus'
+        && isValidCatalogMeta(incoming())
+        && incoming().seededBy == request.auth.uid
+        && incoming().seededAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(metaId)
+        && metaId == 'seedStatus'
+        && isValidCatalogMeta(incoming())
+        && incoming().seededBy == existing().seededBy
+        && incoming().seededAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'seededAt', 'itemCount'])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+  }
+}

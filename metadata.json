@@ -1,0 +1,6 @@
+{
+  "name": "K. Gangadhar Jewellers",
+  "description": "Since 1967 | Nizamabad's Trusted Jewellers — Gold, Diamond, Antique, Bridal, Pure Silver Articles & Watches.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

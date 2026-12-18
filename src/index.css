@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand & Stitch Color Palette */
+  --color-wine-burgundy: #5B1432;
+  --color-wine-burgundy-dark: #440D24;
+  --color-brand-maroon: #5A132F;
+  --color-antique-gold: #C59B27;
+  --color-gold-border: #E6DCC8;
+  --color-warm-ivory: #FAF7F2;
+  --color-champagne: #F3E9D8;
+
+  /* Light Surface & Text Tokens */
+  --color-light-primary: #3C001A;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #5A132F;
+  --color-light-on-primary-container: #D97A96;
+  --color-light-secondary: #7C535E;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFC9D6;
+  --color-light-on-secondary-container: #7B525D;
+  --color-light-background: #FFF8F8;
+  --color-light-on-background: #211A1B;
+  --color-light-surface: #FFF8F8;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FFF0F2;
+  --color-light-surface-container: #FAEAEC;
+  --color-light-surface-container-high: #F4E4E7;
+  --color-light-on-surface: #211A1B;
+  --color-light-on-surface-variant: #534246;
+  --color-light-outline: #867276;
+  --color-light-outline-variant: #D8C1C5;
+  --color-light-whatsapp: #006D35;
+  --color-light-on-whatsapp: #FFFFFF;
+
+  /* Typography Families */
+  --font-display: "Cormorant", Georgia, serif;
+  --font-headline: "Cormorant", Georgia, serif;
+  --font-title: "Cormorant", Georgia, serif;
+  --font-cormorant-garamond: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Imprima", system-ui, sans-serif;
+  --font-label: "Imprima", system-ui, sans-serif;
+  --font-mono-code: "Spline Sans Mono", monospace;
+
+  /* Spacing Scale */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+}
+
+@layer utilities {
+  .splash-spotlight {
+    background-color: #5B1432;
+    background-image: radial-gradient(
+      circle at 50% 45%,
+      rgba(250, 247, 242, 0.12) 0%,
+      rgba(197, 155, 39, 0.09) 28%,
+      rgba(91, 20, 50, 0) 64%
+    );
+  }
+
+  .text-warm-ivory-soft {
+    color: rgba(250, 247, 242, 0.82);
+  }
+
+  .bg-gold-track {
+    background-color: rgba(197, 155, 39, 0.24);
+  }
+
+  .wide-serif-tracking {
+    letter-spacing: 0.18em;
+  }
+
+  .small-caps-tracking {
+    letter-spacing: 0.22em;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes kg-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes kg-logo-shimmer {
+  0% {
+    transform: translate3d(-150%, 0, 0) rotate(24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.78;
+  }
+  65% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(175%, 0, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kg-gold-glow {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.8;
+  }
+}
+
+.animate-kg-progress {
+  transform-origin: left center;
+  will-change: transform;
+  animation: kg-progress-fill 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-kg-shimmer {
+  will-change: transform, opacity;
+  animation: kg-logo-shimmer 0.8s cubic-bezier(0.25, 0.1, 0.25, 1) 0.3s forwards;
+}
+
+.animate-kg-glow {
+  will-change: transform, opacity;
+  animation: kg-gold-glow 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kg-progress {
+    animation-duration: 0.6s;
+  }
+  .animate-kg-shimmer,
+  .animate-kg-glow {
+    animation: none;
+  }
+}

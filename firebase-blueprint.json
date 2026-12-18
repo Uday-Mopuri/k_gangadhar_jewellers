@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "Ornament": {
+      "title": "Ornament",
+      "description": "A jewellery piece or silver article in the K. Gangadhar Jewellers live catalog.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the ornament or silver article.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "Collection category key.",
+          "enum": ["silver", "gold", "bespoke"]
+        },
+        "purity": {
+          "type": "string",
+          "description": "Metal purity or material specification (e.g., 22K BIS 916 Gold, 92.5% Pure Silver).",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "weight": {
+          "type": "string",
+          "description": "Weight label for the ornament (e.g., 320g, 54.2g, 1.5kg+).",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "description": {
+          "type": "string",
+          "description": "Concise craftsmanship description of the piece.",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability or hallmark status.",
+          "enum": ["In Stock", "Hallmarked 916", "By Order", "Sold Out"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Cover photograph HTTPS URL, local asset path, or compressed base64 JPEG/PNG/WebP data URL.",
+          "minLength": 0,
+          "maxLength": 200000,
+          "pattern": "^(https://.*|/assets/.*|data:image/(jpeg|png|webp);base64,.*|)$"
+        },
+        "images": {
+          "type": "array",
+          "description": "Optional ordered gallery of up to 6 ornament photographs displayed sideways in the detail view."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Unique catalog SKU code.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayOrder": {
+          "type": "integer",
+          "description": "Ordering weight within its collection (0 to 9999)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the ornament is visible in the public storefront catalog."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the verified store admin who created the catalog entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ornament was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ornament was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "purity",
+        "weight",
+        "description",
+        "status",
+        "imageUrl",
+        "sku",
+        "displayOrder",
+        "isPublished",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted store administrator role document (non-PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role identifier.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sentinel metadata document tracking one-time heritage catalog initialization.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "True once the initial 8 heritage ornaments have been seeded."
+        },
+        "seededBy": {
+          "type": "string",
+          "description": "UID of the store admin who triggered seeding.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of catalog seeding."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Number of heritage ornaments initialized."
+        }
+      },
+      "required": ["seeded", "seededBy", "seededAt", "itemCount"]
+    }
+  },
+  "firestore": {
+    "/ornaments/{ornamentId}": {
+      "schema": {
+        "$ref": "#/entities/Ornament"
+      },
+      "description": "Live jewelry and silver article catalog publicly readable when published and managed by verified store admins."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Trusted administrator directory containing only non-PII role records."
+    },
+    "/catalogMeta/{metaId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogMeta"
+      },
+      "description": "Administrative sentinel metadata for guarding one-time catalog seeding."
+    }
+  }
+}
