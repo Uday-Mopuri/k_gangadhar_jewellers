@@ -93,10 +93,21 @@ export function useFirestoreCatalog() {
       (snapshot) => {
         const items: Ornament[] = snapshot.docs.map((docSnap) => {
           const data = docSnap.data();
+          const rawCategory = String(data.category ?? 'gold');
+          const normalizedCategory: OrnamentCategory =
+            rawCategory === 'gold' ||
+            rawCategory === 'silver' ||
+            rawCategory === 'diamond' ||
+            rawCategory === 'platinum'
+              ? rawCategory
+              : rawCategory === 'bespoke'
+              ? 'diamond'
+              : 'gold';
           return {
             id: docSnap.id,
             name: String(data.name ?? ''),
-            category: (data.category as OrnamentCategory) ?? 'silver',
+            category: normalizedCategory,
+            ornamentType: typeof data.ornamentType === 'string' ? data.ornamentType : '',
             purity: String(data.purity ?? ''),
             weight: String(data.weight ?? ''),
             description: String(data.description ?? ''),
@@ -126,6 +137,11 @@ export function useFirestoreCatalog() {
       },
       (error) => {
         setLoadingCatalog(false);
+        const code = (error as { code?: string })?.code;
+        if (code === 'unavailable') {
+          setNotice('Unable to reach the live catalog right now. Reconnecting automatically...');
+          return;
+        }
         try {
           handleFirestoreError(error, OperationType.LIST, ORNAMENTS_COLLECTION);
         } catch (wrapped) {
@@ -289,6 +305,7 @@ export function useFirestoreCatalog() {
             await updateDoc(doc(db, ORNAMENTS_COLLECTION, existingId), {
               name: s.name,
               category: s.category,
+              ornamentType: s.ornamentType ?? '',
               purity: s.purity,
               weight: s.weight,
               description: s.description,
@@ -311,6 +328,7 @@ export function useFirestoreCatalog() {
             await setDoc(doc(db, ORNAMENTS_COLLECTION, newId), {
               name: s.name,
               category: s.category,
+              ornamentType: s.ornamentType ?? '',
               purity: s.purity,
               weight: s.weight,
               description: s.description,

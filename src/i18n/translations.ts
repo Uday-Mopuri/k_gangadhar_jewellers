@@ -22,14 +22,17 @@ export interface Translations {
   houseEyebrow: string;
   ourCollections: string;
   collection01: string;
-  silverTitle: string;
-  silverSubtitle: string;
-  collection02: string;
   goldTitle: string;
   goldSubtitle: string;
+  collection02: string;
+  silverTitle: string;
+  silverSubtitle: string;
   collection03: string;
-  bespokeTitle: string;
-  bespokeSubtitle: string;
+  diamondTitle: string;
+  diamondSubtitle: string;
+  collection04: string;
+  platinumTitle: string;
+  platinumSubtitle: string;
   piecesLabel: (count: number) => string;
   viewAction: string;
   searchPlaceholder: string;
@@ -78,13 +81,9 @@ export interface Translations {
   copiedList: string;
   piecesSelected: (count: number) => string;
   filterPurity: string;
-  filterWeight: string;
+  filterOrnament: string;
   allPurities: string;
-  allWeights: string;
-  weightUnder50: string;
-  weight50to250: string;
-  weight250to500: string;
-  weightOver500: string;
+  allOrnaments: string;
   resetFilters: string;
 }
 
@@ -92,7 +91,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   en: {
     brandName: 'K. Gangadhar Jewellers',
     shortBrandName: 'K. Gangadhar',
-    brandTitleUpper: 'K GANGADHAR JEWELLERS',
+    brandTitleUpper: 'K. GANGADHAR JEWELLERS',
     splashSubtitle: 'Since 1967',
     ratePillLabel: '22K 916',
     navCollections: 'Collections',
@@ -109,17 +108,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     exploreCollections: 'Explore Collections',
     chatWhatsApp: 'Chat on WhatsApp',
     trustedSince: "Nizamabad's Trusted Jewellers Since 1967",
-    houseEyebrow: 'The House of K. Gangadhar',
+    houseEyebrow: 'The House of KGJ',
     ourCollections: 'Our Collections',
     collection01: 'Collection 01',
-    silverTitle: 'Silver Articles',
-    silverSubtitle: 'Idols · Murti · Plain & Fancy Silverware',
+    goldTitle: 'Gold',
+    goldSubtitle: 'Antique · Bridal · Rings & Chains',
     collection02: 'Collection 02',
-    goldTitle: 'Gold Jewellery',
-    goldSubtitle: 'Antique · Bridal · Diamond · Rings & Chains',
+    silverTitle: 'Silver',
+    silverSubtitle: 'Idols · Murti · Plain & Fancy Silverware',
     collection03: 'Collection 03',
-    bespokeTitle: 'Made-to-Order',
-    bespokeSubtitle: 'Bespoke creations · By order only',
+    diamondTitle: 'Diamond',
+    diamondSubtitle: 'Solitaires · Polki · Certified Bridal Sets',
+    collection04: 'Collection 04',
+    platinumTitle: 'Platinum',
+    platinumSubtitle: 'Pt 950 Bands · Chains & Modern Classics',
     piecesLabel: (count) => `${count} ${count === 1 ? 'Piece' : 'Pieces'}`,
     viewAction: 'View',
     searchPlaceholder: 'Search products by name, purity, or SKU...',
@@ -127,7 +129,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     enquireAction: 'Enquire',
     emptyTitle: 'No matching pieces found',
     emptyDescription:
-      'Try adjusting your purity or weight filters, or enquire directly on WhatsApp for custom designs.',
+      'Try adjusting your purity or ornament filters, or enquire directly on WhatsApp for custom designs.',
     searchAllCollections: 'Clear Search',
     heritageEyebrow: 'Since 1967 · Nizamabad',
     heritageP1:
@@ -174,19 +176,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     copiedList: 'Copied!',
     piecesSelected: (count) => `${count} ${count === 1 ? 'Piece' : 'Pieces'} Selected`,
     filterPurity: 'Purity',
-    filterWeight: 'Weight',
+    filterOrnament: 'Ornaments',
     allPurities: 'All Purities',
-    allWeights: 'All Weights',
-    weightUnder50: 'Under 50g',
-    weight50to250: '50g – 250g',
-    weight250to500: '250g – 500g',
-    weightOver500: '500g+',
+    allOrnaments: 'All Ornaments',
     resetFilters: 'Reset Filters',
   },
   te: {
     brandName: 'కె. గంగాధర్ జ్యువెలర్స్',
     shortBrandName: 'కె. గంగాధర్',
-    brandTitleUpper: 'K GANGADHAR JEWELLERS',
+    brandTitleUpper: 'K. GANGADHAR JEWELLERS',
     splashSubtitle: 'స్థాపన 1967',
     ratePillLabel: '22K 916',
     navCollections: 'కలెక్షన్లు',
@@ -203,17 +201,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     exploreCollections: 'కలెక్షన్లను చూడండి',
     chatWhatsApp: 'వాట్సాప్‌లో సంప్రదించండి',
     trustedSince: '1967 నుండి నిజామాబాద్ కుటుంబాల విశ్వాసం',
-    houseEyebrow: 'కె. గంగాధర్ వారసత్వం',
+    houseEyebrow: 'ది హౌస్ ఆఫ్ కె.జి.జె',
     ourCollections: 'మా కలెక్షన్లు',
     collection01: 'కలెక్షన్ 01',
-    silverTitle: 'వెండి వస్తువులు',
-    silverSubtitle: 'విగ్రహాలు · మూర్తులు · పూజా & ఫ్యాన్సీ వెండి సామాగ్రి',
+    goldTitle: 'బంగారం',
+    goldSubtitle: 'యాంటిక్ · పెళ్లి ఆభరణాలు · గొలుసులు',
     collection02: 'కలెక్షన్ 02',
-    goldTitle: 'బంగారు ఆభరణాలు',
-    goldSubtitle: 'యాంటిక్ · పెళ్లి · వజ్రాల ఆభరణాలు · గొలుసులు',
+    silverTitle: 'వెండి',
+    silverSubtitle: 'విగ్రహాలు · మూర్తులు · పూజా & ఫ్యాన్సీ వెండి',
     collection03: 'కలెక్షన్ 03',
-    bespokeTitle: 'ఆర్డర్ మేరకు తయారీ',
-    bespokeSubtitle: 'ప్రత్యేక డిజైన్లు · ఆర్డర్‌పై మాత్రమే',
+    diamondTitle: 'వజ్రాలు',
+    diamondSubtitle: 'సాలిటైర్లు · పోల్కీ · ధృవీకరించిన సెట్లు',
+    collection04: 'కలెక్షన్ 04',
+    platinumTitle: 'ప్లాటినం',
+    platinumSubtitle: 'Pt 950 రింగులు · గొలుసులు & ఆధునిక డిజైన్లు',
     piecesLabel: (count) => `${count} డిజైన్లు`,
     viewAction: 'చూడండి',
     searchPlaceholder: 'పేరు, స్వచ్ఛత లేదా SKU ద్వారా వెతకండి...',
@@ -266,19 +267,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     copiedList: 'కాపీ అయింది!',
     piecesSelected: (count) => `${count} ఆభరణాలు ఎంపిక చేయబడ్డాయి`,
     filterPurity: 'స్వచ్ఛత',
-    filterWeight: 'బరువు',
+    filterOrnament: 'ఆభరణాలు',
     allPurities: 'అన్నీ',
-    allWeights: 'అన్నీ',
-    weightUnder50: '50g లోపు',
-    weight50to250: '50g – 250g',
-    weight250to500: '250g – 500g',
-    weightOver500: '500g+',
+    allOrnaments: 'అన్నీ',
     resetFilters: 'ఫిల్టర్లు క్లియర్',
   },
   hi: {
     brandName: 'के. गंगाधर ज्वेलर्स',
     shortBrandName: 'के. गंगाधर',
-    brandTitleUpper: 'K GANGADHAR JEWELLERS',
+    brandTitleUpper: 'K. GANGADHAR JEWELLERS',
     splashSubtitle: 'स्थापना 1967',
     ratePillLabel: '22K 916',
     navCollections: 'कलेक्शन',
@@ -295,17 +292,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     exploreCollections: 'कलेक्शन देखें',
     chatWhatsApp: 'व्हाट्सएप पर बात करें',
     trustedSince: '1967 से निज़ामाबाद के परिवारों का विश्वास',
-    houseEyebrow: 'के. गंगाधर की विरासत',
+    houseEyebrow: 'द हाउस ऑफ के.जी.जे.',
     ourCollections: 'हमारे कलेक्शन',
     collection01: 'कलेक्शन 01',
-    silverTitle: 'चांदी के उत्पाद',
-    silverSubtitle: 'मूर्तियाँ · पूजा थाली · सादा एवं फैंसी चांदी',
+    goldTitle: 'सोना',
+    goldSubtitle: 'एंटीक · दुल्हन आभूषण · चेन एवं चूड़ियाँ',
     collection02: 'कलेक्शन 02',
-    goldTitle: 'स्वर्ण आभूषण',
-    goldSubtitle: 'एंटीक · दुल्हन · हीरे के आभूषण · चेन',
+    silverTitle: 'चांदी',
+    silverSubtitle: 'मूर्तियाँ · पूजा थाली · सादा एवं फैंसी चांदी',
     collection03: 'कलेक्शन 03',
-    bespokeTitle: 'ऑर्डर पर निर्माण',
-    bespokeSubtitle: 'विशेष डिज़ाइन · केवल ऑर्डर पर',
+    diamondTitle: 'हीरा',
+    diamondSubtitle: 'सॉलिटेयर · पोल्की · प्रमाणित ब्राइडल सेट',
+    collection04: 'कलेक्शन 04',
+    platinumTitle: 'प्लैटिनम',
+    platinumSubtitle: 'Pt 950 बैंड्स · चेन और आधुनिक डिज़ाइन',
     piecesLabel: (count) => `${count} आभूषण`,
     viewAction: 'देखें',
     searchPlaceholder: 'नाम, शुद्धता या SKU से खोजें...',
@@ -313,7 +313,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     enquireAction: 'पूछताछ करें',
     emptyTitle: 'कोई मेल खाता आभूषण नहीं मिला',
     emptyDescription:
-      'कृपया शुद्धता या वज़न फ़िल्टर बदलें या कस्टम डिज़ाइन के लिए सीधे व्हाट्सएप पर संपर्क करें।',
+      'कृपया शुद्धता या आभूषण फ़िल्टर बदलें या कस्टम डिज़ाइन के लिए सीधे व्हाट्सएप पर संपर्क करें।',
     searchAllCollections: 'खोज साफ़ करें',
     heritageEyebrow: 'स्थापना 1967 · निज़ामाबाद',
     heritageP1:
@@ -358,13 +358,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     copiedList: 'कॉपी हो गया!',
     piecesSelected: (count) => `${count} आभूषण चयनित`,
     filterPurity: 'शुद्धता',
-    filterWeight: 'वज़न',
+    filterOrnament: 'आभूषण',
     allPurities: 'सभी',
-    allWeights: 'सभी',
-    weightUnder50: '50g से कम',
-    weight50to250: '50g – 250g',
-    weight250to500: '250g – 500g',
-    weightOver500: '500g+',
+    allOrnaments: 'सभी',
     resetFilters: 'फ़िल्टर रीसेट करें',
   },
 };

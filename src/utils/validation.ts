@@ -5,7 +5,8 @@ export const BLUEPRINT_CONSTRAINTS = {
   ornament: {
     nameMin: 2,
     nameMax: 100,
-    categories: ['silver', 'gold', 'bespoke'] as const satisfies readonly OrnamentCategory[],
+    categories: ['gold', 'silver', 'diamond', 'platinum'] as const satisfies readonly OrnamentCategory[],
+    ornamentTypeMax: 50,
     purityMin: 2,
     purityMax: 60,
     weightMin: 1,
@@ -71,7 +72,8 @@ export function validateOrnamentInput(input: OrnamentFormInput): ValidationResul
 
   const sanitized: OrnamentFormInput = {
     name: input.name.trim().slice(0, c.nameMax),
-    category: c.categories.includes(input.category) ? input.category : 'silver',
+    category: c.categories.includes(input.category) ? input.category : 'gold',
+    ornamentType: (input.ornamentType ?? '').trim().slice(0, c.ornamentTypeMax),
     purity: input.purity.trim().slice(0, c.purityMax),
     weight: input.weight.trim().slice(0, c.weightMax),
     description: input.description.trim().slice(0, c.descriptionMax),
@@ -93,6 +95,9 @@ export function validateOrnamentInput(input: OrnamentFormInput): ValidationResul
   }
   if (!c.categories.includes(sanitized.category)) {
     errors.category = 'Please choose a valid collection category.';
+  }
+  if ((sanitized.ornamentType?.length ?? 0) > c.ornamentTypeMax) {
+    errors.ornamentType = `Ornament type must be ${c.ornamentTypeMax} characters or fewer.`;
   }
   if (sanitized.purity.length < c.purityMin || sanitized.purity.length > c.purityMax) {
     errors.purity = `Purity must be between ${c.purityMin} and ${c.purityMax} characters.`;

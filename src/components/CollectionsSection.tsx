@@ -21,25 +21,32 @@ export function CollectionsSection({
     count: number;
   }[] = [
     {
-      key: 'silver',
-      eyebrow: t.collection01,
-      title: t.silverTitle,
-      subtitle: t.silverSubtitle,
-      count: counts.silver,
-    },
-    {
       key: 'gold',
-      eyebrow: t.collection02,
+      eyebrow: t.collection01,
       title: t.goldTitle,
       subtitle: t.goldSubtitle,
       count: counts.gold,
     },
     {
-      key: 'bespoke',
+      key: 'silver',
+      eyebrow: t.collection02,
+      title: t.silverTitle,
+      subtitle: t.silverSubtitle,
+      count: counts.silver,
+    },
+    {
+      key: 'diamond',
       eyebrow: t.collection03,
-      title: t.bespokeTitle,
-      subtitle: t.bespokeSubtitle,
-      count: counts.bespoke,
+      title: t.diamondTitle,
+      subtitle: t.diamondSubtitle,
+      count: counts.diamond,
+    },
+    {
+      key: 'platinum',
+      eyebrow: t.collection04,
+      title: t.platinumTitle,
+      subtitle: t.platinumSubtitle,
+      count: counts.platinum,
     },
   ];
 
@@ -67,7 +74,7 @@ export function CollectionsSection({
           <div className="w-14 sm:w-16 h-px bg-antique-gold/60 sm:bg-light-primary/40" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 items-stretch">
           {cards.map((card) => (
             <button
               key={card.key}

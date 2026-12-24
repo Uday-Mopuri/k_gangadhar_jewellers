@@ -11,9 +11,10 @@ interface OrnamentImageProps {
 }
 
 const CATEGORY_GRADIENTS: Record<OrnamentCategory, string> = {
-  silver: 'from-[#F6F4F3] via-[#EBE7E6] to-[#DFD8D9]',
   gold: 'from-[#FBF6EB] via-[#F2E5C7] to-[#E6D0A1]',
-  bespoke: 'from-[#F9EEF1] via-[#EEDCE1] to-[#E1C6CE]',
+  silver: 'from-[#F6F4F3] via-[#EBE7E6] to-[#DFD8D9]',
+  diamond: 'from-[#F6F8FB] via-[#EAEFF6] to-[#DCE3EE]',
+  platinum: 'from-[#F4F5F7] via-[#E6E8EC] to-[#D6DAE1]',
 };
 
 export function OrnamentImage({

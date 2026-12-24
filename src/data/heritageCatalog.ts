@@ -127,7 +127,7 @@ export const HERITAGE_CATALOG_SEED: Omit<Ornament, 'ownerId' | 'createdAt' | 'up
   {
     id: 'kg-bespoke-kundan-set',
     name: 'Bespoke Bridal Kundan Set',
-    category: 'bespoke',
+    category: 'diamond',
     purity: '22K Gold & Uncut Polki',
     weight: '68.0g',
     description: 'Custom-fitted bridal choker and jhumka suite crafted to order in 3–4 weeks.',
@@ -141,7 +141,7 @@ export const HERITAGE_CATALOG_SEED: Omit<Ornament, 'ownerId' | 'createdAt' | 'up
   {
     id: 'kg-bespoke-temple-idol',
     name: 'Custom Temple Silver Idol',
-    category: 'bespoke',
+    category: 'silver',
     purity: '92.5% Pure Silver',
     weight: '1.5kg+',
     description: 'Commissioned temple-scale murtis and prabhavali arches sculpted to specification.',

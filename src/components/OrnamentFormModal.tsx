@@ -9,6 +9,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { ORNAMENT_TYPES_BY_CATEGORY } from '../data/ornamentTypes';
 import type { Ornament, OrnamentCategory, OrnamentFormInput, OrnamentStatus } from '../types/ornament';
 import { compressImageFile } from '../utils/imageUpload';
 import {
@@ -32,23 +33,28 @@ type ImageInputMode = 'upload' | 'url';
 const EMPTY_FORM = (category: OrnamentCategory): OrnamentFormInput => ({
   name: '',
   category,
+  ornamentType: '',
   purity:
     category === 'gold'
       ? '22K BIS 916 Gold'
       : category === 'silver'
       ? '92.5% Pure Silver'
-      : '22K Gold & Uncut Polki',
+      : category === 'diamond'
+      ? '18K Gold & Certified Diamond'
+      : 'Pt 950 Platinum',
   weight: '',
   description: '',
-  status:
-    category === 'gold'
-      ? 'Hallmarked 916'
-      : category === 'bespoke'
-      ? 'By Order'
-      : 'In Stock',
+  status: category === 'gold' ? 'Hallmarked 916' : 'In Stock',
   imageUrl: '',
   images: [],
-  sku: category === 'gold' ? 'KG-GLD-' : category === 'silver' ? 'KG-SLV-' : 'KG-BSP-',
+  sku:
+    category === 'gold'
+      ? 'KG-GLD-'
+      : category === 'silver'
+      ? 'KG-SLV-'
+      : category === 'diamond'
+      ? 'KG-DIA-'
+      : 'KG-PLT-',
   displayOrder: 10,
   isPublished: true,
 });
@@ -79,6 +85,7 @@ export function OrnamentFormModal({
       setForm({
         name: editingOrnament.name,
         category: editingOrnament.category,
+        ornamentType: editingOrnament.ornamentType ?? '',
         purity: editingOrnament.purity,
         weight: editingOrnament.weight,
         description: editingOrnament.description,
@@ -312,14 +319,40 @@ export function OrnamentFormModal({
               </span>
               <select
                 value={form.category}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, category: e.target.value as OrnamentCategory }))
-                }
+                onChange={(e) => {
+                  const nextCat = e.target.value as OrnamentCategory;
+                  const allowed = ORNAMENT_TYPES_BY_CATEGORY[nextCat];
+                  setForm((f) => ({
+                    ...f,
+                    category: nextCat,
+                    ornamentType:
+                      f.ornamentType && allowed.includes(f.ornamentType) ? f.ornamentType : '',
+                  }));
+                }}
                 className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-[16px] sm:text-[14px] text-light-on-surface focus:border-light-primary focus:outline-none"
               >
-                <option value="silver">Silver Articles</option>
-                <option value="gold">Gold Jewellery</option>
-                <option value="bespoke">Made-to-Order</option>
+                <option value="gold">Gold</option>
+                <option value="silver">Silver</option>
+                <option value="diamond">Diamond</option>
+                <option value="platinum">Platinum</option>
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-[11px] uppercase tracking-[1.2px] text-light-on-surface-variant">
+                Ornament Type
+              </span>
+              <select
+                value={form.ornamentType ?? ''}
+                onChange={(e) => setForm((f) => ({ ...f, ornamentType: e.target.value }))}
+                className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-[16px] sm:text-[14px] text-light-on-surface focus:border-light-primary focus:outline-none"
+              >
+                <option value="">Auto-detect from name</option>
+                {ORNAMENT_TYPES_BY_CATEGORY[form.category].map((typeLabel) => (
+                  <option key={typeLabel} value={typeLabel}>
+                    {typeLabel}
+                  </option>
+                ))}
               </select>
             </label>
 

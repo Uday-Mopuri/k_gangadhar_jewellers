@@ -101,12 +101,13 @@ service cloud.firestore {
           'ownerId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'name', 'category', 'purity', 'weight', 'description',
+          'name', 'category', 'ornamentType', 'purity', 'weight', 'description',
           'status', 'imageUrl', 'images', 'sku', 'displayOrder', 'isPublished',
           'ownerId', 'createdAt', 'updatedAt'
         ])
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
-        && data.category is string && data.category in ['silver', 'gold', 'bespoke']
+        && data.category is string && data.category in ['gold', 'silver', 'diamond', 'platinum', 'bespoke']
+        && (!('ornamentType' in data) || (data.ornamentType is string && data.ornamentType.size() <= 50))
         && data.purity is string && data.purity.size() >= 2 && data.purity.size() <= 60
         && data.weight is string && data.weight.size() >= 1 && data.weight.size() <= 30
         && data.description is string && data.description.size() >= 4 && data.description.size() <= 500
@@ -172,7 +173,7 @@ service cloud.firestore {
           // Action 1: Full Catalog Item Edit by Verified Admin
           (
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'name', 'category', 'purity', 'weight', 'description',
+              'name', 'category', 'ornamentType', 'purity', 'weight', 'description',
               'status', 'imageUrl', 'images', 'sku', 'displayOrder', 'isPublished', 'updatedAt'
             ])
             && isAdmin()

@@ -18,7 +18,7 @@ import type { OrnamentCategory } from './types/ornament';
 function StorefrontApp() {
   const [showSplash, setShowSplash] = useState(true);
   const [language, setLanguage] = useState<Language>('en');
-  const [activeCategory, setActiveCategory] = useState<OrnamentCategory>('silver');
+  const [activeCategory, setActiveCategory] = useState<OrnamentCategory>('gold');
   const [cartOpen, setCartOpen] = useState(false);
 
   const {
@@ -63,9 +63,10 @@ function StorefrontApp() {
 
   const categoryCounts = useMemo<Record<OrnamentCategory, number>>(() => {
     const counts: Record<OrnamentCategory, number> = {
-      silver: 0,
       gold: 0,
-      bespoke: 0,
+      silver: 0,
+      diamond: 0,
+      platinum: 0,
     };
     for (const item of ornaments) {
       if (item.category in counts) {
@@ -76,11 +77,11 @@ function StorefrontApp() {
   }, [ornaments]);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-light-surface text-light-on-surface">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-light-surface text-light-on-surface">
       {/* Initial Wine-Burgundy Splash Screen with KG Logo, Shimmer & 2.2s Gold Progress Bar */}
       <SplashScreen visible={showSplash} onComplete={handleSplashComplete} t={t} />
 
-      {/* Sticky Top Navbar with attached logo.jpg badge */}
+      {/* Dynamic Fixed Top Navbar with attached logo.jpg badge */}
       <Navbar
         language={language}
         onLanguageChange={setLanguage}
@@ -107,7 +108,7 @@ function StorefrontApp() {
         </div>
       ) : null}
 
-      <main id="top" className="flex-1">
+      <main id="top" className="flex-1 pt-[64px] sm:pt-[86px]">
         <HeroSection t={t} />
         <CollectionsSection
           counts={categoryCounts}

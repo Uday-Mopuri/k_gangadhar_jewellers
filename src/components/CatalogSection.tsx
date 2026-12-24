@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Database,
   Images,
   LayoutGrid,
@@ -16,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { buildWhatsAppEnquiryUrl } from '../data/heritageCatalog';
+import { matchesOrnamentType, ORNAMENT_TYPES_BY_CATEGORY } from '../data/ornamentTypes';
 import type { Translations } from '../i18n/translations';
 import type { Ornament, OrnamentCategory, OrnamentFormInput } from '../types/ornament';
 import { getOrnamentGallery } from '../utils/validation';
@@ -44,25 +47,112 @@ interface CatalogSectionProps {
   t: Translations;
 }
 
-type WeightRangeFilter = 'all' | 'under50' | '50to250' | '250to500' | 'over500';
-
-function parseWeightGrams(weight: string): number | null {
-  const match = weight.toLowerCase().match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|grams?)?/);
-  if (!match) return null;
-  const value = Number.parseFloat(match[1]);
-  if (Number.isNaN(value)) return null;
-  const unit = match[2] ?? 'g';
-  return unit.startsWith('kg') ? value * 1000 : value;
+interface ScrollableFilterRowProps {
+  label: string;
+  children: ReactNode;
+  resetKey: string;
 }
 
-function matchesWeightRange(weight: string, range: WeightRangeFilter): boolean {
-  if (range === 'all') return true;
-  const grams = parseWeightGrams(weight);
-  if (grams === null) return false;
-  if (range === 'under50') return grams < 50;
-  if (range === '50to250') return grams >= 50 && grams < 250;
-  if (range === '250to500') return grams >= 250 && grams <= 500;
-  return grams > 500;
+function ScrollableFilterRow({ label, children, resetKey }: ScrollableFilterRowProps) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0 });
+    updateScrollButtons();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollButtons) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateScrollButtons, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [resetKey, updateScrollButtons]);
+
+  const scrollByAmount = (delta: number) => {
+    scrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      scrollByAmount(180);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      scrollByAmount(-180);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="relative flex items-center gap-1.5 w-full min-w-0">
+      {canScrollLeft ? (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(-220)}
+          aria-label={`Scroll ${label} filters left`}
+          className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border border-antique-gold/50 bg-light-surface-container-lowest/95 text-light-primary shadow-xs hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+        >
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+        </button>
+      ) : null}
+
+      <div className="relative flex-1 min-w-0">
+        <div
+          ref={scrollRef}
+          role="group"
+          aria-label={`${label} filters (select one or more)`}
+          tabIndex={0}
+          onScroll={updateScrollButtons}
+          onKeyDown={handleKeyDown}
+          className="flex items-center gap-2 overflow-x-auto scroll-smooth py-1 px-0.5 [scrollbar-width:thin] [scrollbar-color:rgba(197,155,39,0.55)_transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-antique-gold rounded-xs"
+        >
+          {children}
+        </div>
+        {canScrollLeft ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-light-surface to-transparent"
+          />
+        ) : null}
+        {canScrollRight ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-light-surface to-transparent"
+          />
+        ) : null}
+      </div>
+
+      {canScrollRight ? (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(220)}
+          aria-label={`Scroll ${label} filters right`}
+          className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border border-antique-gold/50 bg-light-surface-container-lowest/95 text-light-primary shadow-xs hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+        >
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 export function CatalogSection({
@@ -86,8 +176,8 @@ export function CatalogSection({
   t,
 }: CatalogSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPurity, setSelectedPurity] = useState<string>('all');
-  const [selectedWeight, setSelectedWeight] = useState<WeightRangeFilter>('all');
+  const [selectedPurities, setSelectedPurities] = useState<string[]>([]);
+  const [selectedOrnamentTypes, setSelectedOrnamentTypes] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedOrnament, setSelectedOrnament] = useState<Ornament | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -95,14 +185,29 @@ export function CatalogSection({
   const [deleteTarget, setDeleteTarget] = useState<Ornament | null>(null);
 
   useEffect(() => {
-    setSelectedPurity('all');
-    setSelectedWeight('all');
+    setSelectedPurities([]);
+    setSelectedOrnamentTypes([]);
   }, [activeCategory]);
 
+  const togglePurity = (purity: string) => {
+    setSelectedPurities((prev) =>
+      prev.includes(purity) ? prev.filter((item) => item !== purity) : [...prev, purity]
+    );
+  };
+
+  const toggleOrnamentType = (ornamentType: string) => {
+    setSelectedOrnamentTypes((prev) =>
+      prev.includes(ornamentType)
+        ? prev.filter((item) => item !== ornamentType)
+        : [...prev, ornamentType]
+    );
+  };
+
   const tabs: { key: OrnamentCategory; label: string; count: number }[] = [
-    { key: 'silver', label: t.silverTitle, count: counts.silver },
     { key: 'gold', label: t.goldTitle, count: counts.gold },
-    { key: 'bespoke', label: t.bespokeTitle, count: counts.bespoke },
+    { key: 'silver', label: t.silverTitle, count: counts.silver },
+    { key: 'diamond', label: t.diamondTitle, count: counts.diamond },
+    { key: 'platinum', label: t.platinumTitle, count: counts.platinum },
   ];
 
   const availablePurities = useMemo(() => {
@@ -115,39 +220,46 @@ export function CatalogSection({
     return Array.from(unique);
   }, [ornaments, activeCategory]);
 
-  const weightOptions: { key: WeightRangeFilter; label: string }[] = [
-    { key: 'all', label: t.allWeights },
-    { key: 'under50', label: t.weightUnder50 },
-    { key: '50to250', label: t.weight50to250 },
-    { key: '250to500', label: t.weight250to500 },
-    { key: 'over500', label: t.weightOver500 },
-  ];
+  const ornamentOptions = ORNAMENT_TYPES_BY_CATEGORY[activeCategory];
 
   const hasActiveFilters =
-    searchQuery.trim().length > 0 || selectedPurity !== 'all' || selectedWeight !== 'all';
+    searchQuery.trim().length > 0 ||
+    selectedPurities.length > 0 ||
+    selectedOrnamentTypes.length > 0;
 
   const resetAllFilters = () => {
     setSearchQuery('');
-    setSelectedPurity('all');
-    setSelectedWeight('all');
+    setSelectedPurities([]);
+    setSelectedOrnamentTypes([]);
   };
 
   const filteredOrnaments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return ornaments.filter((item) => {
       if (item.category !== activeCategory) return false;
-      if (selectedPurity !== 'all' && item.purity.trim() !== selectedPurity) return false;
-      if (!matchesWeightRange(item.weight, selectedWeight)) return false;
+      if (
+        selectedPurities.length > 0 &&
+        !selectedPurities.includes(item.purity.trim())
+      ) {
+        return false;
+      }
+      if (
+        selectedOrnamentTypes.length > 0 &&
+        !selectedOrnamentTypes.some((type) => matchesOrnamentType(item, type))
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
+        (item.ornamentType ?? '').toLowerCase().includes(q) ||
         item.purity.toLowerCase().includes(q) ||
         item.weight.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.sku.toLowerCase().includes(q)
       );
     });
-  }, [ornaments, activeCategory, selectedPurity, selectedWeight, searchQuery]);
+  }, [ornaments, activeCategory, selectedPurities, selectedOrnamentTypes, searchQuery]);
 
   const openAddModal = () => {
     setEditingOrnament(null);
@@ -211,7 +323,7 @@ export function CatalogSection({
         ) : null}
 
         {/* Sticky Mobile Search & Horizontal Category Pills */}
-        <div className="sticky top-13 sm:static z-20 bg-light-surface/95 backdrop-blur-sm -mx-3 px-3.5 py-2.5 sm:mx-0 sm:p-0 sm:bg-transparent sm:backdrop-blur-none border-b border-antique-gold/25 sm:border-b-0 flex flex-col gap-2.5 sm:gap-6">
+        <div className="sticky top-[62px] sm:static z-20 bg-light-surface/85 backdrop-blur-md -mx-3 px-3.5 py-2.5 sm:mx-0 sm:p-0 sm:bg-transparent sm:backdrop-blur-none border-b border-antique-gold/25 sm:border-b-0 flex flex-col gap-2.5 sm:gap-6">
           {/* Category Tabs */}
           <div className="w-full">
             <div
@@ -264,69 +376,97 @@ export function CatalogSection({
           </label>
         </div>
 
-        {/* Purity & Weight Luxury Filter Strip */}
+        {/* Multi-Select Accessible Scrollable Purity & Ornament Type Filters */}
         <div className="flex flex-col gap-2 py-0.5">
           {availablePurities.length > 1 ? (
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-              <span className="inline-flex items-center gap-1 shrink-0 font-label text-[10px] sm:text-[11px] uppercase tracking-[1.2px] text-light-on-surface-variant pr-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1 shrink-0 font-label text-[10px] sm:text-[11px] uppercase tracking-[1.2px] text-light-on-surface-variant">
                 <SlidersHorizontal className="w-3 h-3 text-antique-gold" aria-hidden="true" />
-                {t.filterPurity}:
+                {t.filterPurity}
+                {selectedPurities.length > 0 ? (
+                  <span className="ml-0.5 text-light-primary tabular-nums">
+                    ({selectedPurities.length})
+                  </span>
+                ) : null}
+                :
               </span>
-              <button
-                type="button"
-                onClick={() => setSelectedPurity('all')}
-                aria-pressed={selectedPurity === 'all'}
-                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer ${
-                  selectedPurity === 'all'
-                    ? 'border-light-primary bg-light-primary text-light-on-primary'
-                    : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
-                }`}
-              >
-                {t.allPurities}
-              </button>
-              {availablePurities.map((purity) => {
-                const active = selectedPurity === purity;
-                return (
-                  <button
-                    key={purity}
-                    type="button"
-                    onClick={() => setSelectedPurity(purity)}
-                    aria-pressed={active}
-                    className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer ${
-                      active
-                        ? 'border-light-primary bg-light-primary text-light-on-primary'
-                        : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
-                    }`}
-                  >
-                    {purity}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            <span className="inline-flex items-center gap-1 shrink-0 font-label text-[10px] sm:text-[11px] uppercase tracking-[1.2px] text-light-on-surface-variant pr-1">
-              {t.filterWeight}:
-            </span>
-            {weightOptions.map((option) => {
-              const active = selectedWeight === option.key;
-              return (
+              <ScrollableFilterRow label={t.filterPurity} resetKey={`${activeCategory}-purity`}>
                 <button
-                  key={option.key}
                   type="button"
-                  onClick={() => setSelectedWeight(option.key)}
-                  aria-pressed={active}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] tabular-nums transition-colors cursor-pointer ${
-                    active
-                      ? 'border-antique-gold bg-antique-gold text-light-primary font-medium'
+                  onClick={() => setSelectedPurities([])}
+                  aria-pressed={selectedPurities.length === 0}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                    selectedPurities.length === 0
+                      ? 'border-light-primary bg-light-primary text-light-on-primary'
                       : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
                   }`}
                 >
-                  {option.label}
+                  {t.allPurities}
                 </button>
-              );
-            })}
+                {availablePurities.map((purity) => {
+                  const active = selectedPurities.includes(purity);
+                  return (
+                    <button
+                      key={purity}
+                      type="button"
+                      onClick={() => togglePurity(purity)}
+                      aria-pressed={active}
+                      className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                        active
+                          ? 'border-light-primary bg-light-primary text-light-on-primary'
+                          : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
+                      }`}
+                    >
+                      {purity}
+                    </button>
+                  );
+                })}
+              </ScrollableFilterRow>
+            </div>
+          ) : null}
+
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1 shrink-0 font-label text-[10px] sm:text-[11px] uppercase tracking-[1.2px] text-light-on-surface-variant">
+              {t.filterOrnament}
+              {selectedOrnamentTypes.length > 0 ? (
+                <span className="ml-0.5 text-light-primary tabular-nums">
+                  ({selectedOrnamentTypes.length})
+                </span>
+              ) : null}
+              :
+            </span>
+            <ScrollableFilterRow label={t.filterOrnament} resetKey={`${activeCategory}-ornament`}>
+              <button
+                type="button"
+                onClick={() => setSelectedOrnamentTypes([])}
+                aria-pressed={selectedOrnamentTypes.length === 0}
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                  selectedOrnamentTypes.length === 0
+                    ? 'border-antique-gold bg-antique-gold text-light-primary font-medium'
+                    : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
+                }`}
+              >
+                {t.allOrnaments}
+              </button>
+              {ornamentOptions.map((option) => {
+                const active = selectedOrnamentTypes.includes(option);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => toggleOrnamentType(option)}
+                    aria-pressed={active}
+                    className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xs border font-label text-[10px] sm:text-[11px] tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                      active
+                        ? 'border-antique-gold bg-antique-gold text-light-primary font-medium'
+                        : 'border-light-outline-variant/80 bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </ScrollableFilterRow>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import type { Timestamp } from 'firebase/firestore';
 
-export type OrnamentCategory = 'silver' | 'gold' | 'bespoke';
+export type OrnamentCategory = 'gold' | 'silver' | 'diamond' | 'platinum';
 
 export type OrnamentStatus = 'In Stock' | 'Hallmarked 916' | 'By Order' | 'Sold Out';
 
@@ -8,6 +8,7 @@ export interface Ornament {
   id: string;
   name: string;
   category: OrnamentCategory;
+  ornamentType?: string;
   purity: string;
   weight: string;
   description: string;
@@ -25,6 +26,7 @@ export interface Ornament {
 export interface OrnamentFormInput {
   name: string;
   category: OrnamentCategory;
+  ornamentType?: string;
   purity: string;
   weight: string;
   description: string;

@@ -14,7 +14,13 @@
         "category": {
           "type": "string",
           "description": "Collection category key.",
-          "enum": ["silver", "gold", "bespoke"]
+          "enum": ["gold", "silver", "diamond", "platinum", "bespoke"]
+        },
+        "ornamentType": {
+          "type": "string",
+          "description": "Optional ornament sub-type label (e.g., Choker, Bangles, Idols, Rings).",
+          "minLength": 0,
+          "maxLength": 50
         },
         "purity": {
           "type": "string",
